@@ -1,26 +1,39 @@
 const citySelect = document.getElementById("city");
-const dayBox = document.getElementById("days");
+const daysBox = document.getElementById("days");
 const forecastBtn = document.getElementById("forecast-btn");
 const statusText = document.getElementById("status");
 const results = document.getElementById("results");
 
 async function getForecast() {
-    const url= `https://api.open-meteo.com/v1/forecast?${citySelect.value}&daily=temperature_2m_max,precipitation_probability_max&temperature_unit=fahrenheit&timezone=auto&forecast_days=${daysBox.value}`
-    console.log("Asking for:", url);
+    try {
+        const url = `https://api.open-meteo.com/v1/forecast?${citySelect.value}&daily=temperature_2m_max,precipitation_probability_max&temperature_unit=fahrenheit&timezone=auto&forecast_days=${daysBox.value}`;
 
+        results.textContent = "";
+        statusText.textContent = "Loading forecast...";
 
-    const response = await fetch(url);
-    const data = await response.json();
-    console.log(data);
+        const response = await fetch(url);
 
-    results.textContent = "";
+        if (!response.ok) {
+        statusText.textContent = `Couldn't get that forecast (status ${response.status}). Pick 1 to 16 days.`;
+        return;   
+        }
 
-    for(let i = 0; i <data.daily.time.length; i++) {
-        const row = document.createElement("li");
-        row.className = "list.group.item";
-        row.textContent =`Data: ${data.daily.time[i]} High Temp: ${data.daily.temperature_2m_max[i]}\u00B0F Precipitation: ${data.daily.percipitation_proability_max[i]}% chance of rain`;
-        results.appendChild(row);
+        const data = await response.json();
+        console.log(data);
+
+        for(let i = 0; i <data.daily.time.length; i++) {
+            const row = document.createElement("li");
+            row.className = "list-group-item";
+            row.textContent = `Date: ${data.daily.time[i]} High Temp: ${data.daily.temperature_2m_max[i]}\u00B0F Precipitation: ${data.daily.precipitation_probability_max[i]}% chance of rain`;
+            results.appendChild(row);
+        }
+
+        statusText.textContent = `${daysBox.value}-forecast`;
+        } catch (error) {
+        console.log(error);
+        statusText.textContent = "Something went wrong. Check the console."
     }
+    
 }
 
 forecastBtn.addEventListener("click", getForecast)
